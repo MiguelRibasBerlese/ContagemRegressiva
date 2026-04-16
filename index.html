@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contagem Regressiva</title>
+  <style>
+    :root {
+      --bg-1: #0b0a0f;
+      --bg-2: #1a1226;
+      --ink: #f2f1f6;
+      --muted: #b4aac6;
+      --card: #14101dcc;
+      --shadow: 0 20px 60px rgba(8, 4, 16, 0.5);
+      --accent: #9b5cff;
+      --ring: #2a203a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 800px at 20% 10%, #ffffff 0%, transparent 60%),
+        radial-gradient(900px 700px at 90% 80%, #ffffff 0%, transparent 55%),
+        linear-gradient(135deg, var(--bg-1), var(--bg-2));
+      font-family: "Sora", "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      padding: 32px 16px;
+    }
+
+    .wrap {
+      width: min(860px, 100%);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #ffffff;
+      border-radius: 24px;
+      padding: clamp(24px, 4vw, 48px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      display: grid;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: clamp(14px, 2.2vw, 18px);
+      color: var(--muted);
+      margin: 8px 0 0;
+      max-width: 560px;
+      line-height: 1.6;
+    }
+
+    .countdown {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .tile {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 16px;
+      text-align: center;
+      border: 1px solid var(--ring);
+      display: grid;
+      gap: 8px;
+      min-height: 110px;
+    }
+
+    .value {
+      font-size: clamp(26px, 5vw, 40px);
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .note {
+      font-size: 14px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .note::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(42, 92, 104, 0.12);
+    }
+
+    .final {
+      display: none;
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 600;
+      color: var(--accent);
+      text-align: center;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #f1f7f8;
+      border: 1px solid #dce9ee;
+    }
+
+    .show {
+      display: block;
+    }
+
+    @media (max-width: 720px) {
+      .countdown {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .note {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card" aria-live="polite">
+      <div class="countdown" role="timer" aria-label="Contagem regressiva">
+        <div class="tile">
+          <div class="value" id="days">00</div>
+          <div class="label">Dias</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="hours">00</div>
+          <div class="label">Horas</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="minutes">00</div>
+          <div class="label">Minutos</div>
+        </div>
+        <div class="tile">
+          <div class="value" id="seconds">00</div>
+          <div class="label">Segundos</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const targetDate = new Date(2026, 3, 24, 9, 10, 0);
+    const parts = {
+      days: document.getElementById("days"),
+      hours: document.getElementById("hours"),
+      minutes: document.getElementById("minutes"),
+      seconds: document.getElementById("seconds"),
+    };
+
+    const pad = (value) => String(value).padStart(2, "0");
+
+    const updateCountdown = () => {
+      const now = new Date();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        parts.days.textContent = "00";
+        parts.hours.textContent = "00";
+        parts.minutes.textContent = "00";
+        parts.seconds.textContent = "00";
+        return false;
+      }
+
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+
+      parts.days.textContent = pad(days);
+      parts.hours.textContent = pad(hours);
+      parts.minutes.textContent = pad(minutes);
+      parts.seconds.textContent = pad(seconds);
+
+      return true;
+    };
+
+    updateCountdown();
+    const timer = setInterval(() => {
+      const running = updateCountdown();
+      if (!running) {
+        clearInterval(timer);
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
